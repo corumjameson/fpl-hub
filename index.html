@@ -45,24 +45,18 @@
     position:fixed; top:0; left:0; right:0; z-index:60; height:58px;
     background:var(--navy); border-bottom:3px solid var(--floodlight); box-shadow:var(--shadow);
   }
+  /* Nav items sit on BOTH sides of a centred logo (like a matchday scoreboard) rather than
+     all bunched on the left. That's what makes the centred logo actually work — each side
+     only has to fit ~half the buttons, so nothing gets squeezed behind it. */
   .topnav-inner{
-    max-width:1500px; margin:0 auto; height:100%; padding:0 18px;
-    display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px;
+    max-width:1600px; margin:0 auto; height:100%; padding:0 18px;
+    display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:14px;
   }
-  /* grid items default to min-width:auto, which stops them ever shrinking below their content
-     size — meaning overflow-x:auto never actually engages and this column instead expands
-     and collides with the logo next to it. min-width:0 lets it truly compress and scroll. */
   .topnav-inner > *{min-width:0;}
-  .tn-group{display:flex; align-items:center; gap:6px; overflow-x:auto; scrollbar-width:none; position:relative;}
+  .tn-group{display:flex; align-items:center; gap:6px; overflow-x:auto; scrollbar-width:none; position:relative; min-width:0;}
   .tn-group::-webkit-scrollbar{display:none;}
+  .tn-group.left{justify-content:flex-start;}
   .tn-group.right{justify-content:flex-end;}
-  /* Visible fade when the button row genuinely has more content than fits — reads as
-     "scroll for more" instead of the last item just looking clipped/broken. Absolutely
-     positioned (not a flex item) so it never steals layout space from the buttons themselves. */
-  .tn-group.left.is-scrollable::after{
-    content:""; position:absolute; right:0; top:0; bottom:0; width:22px; pointer-events:none;
-    background:linear-gradient(90deg, transparent, var(--navy) 75%);
-  }
   .tn-btn{
     flex-shrink:0; display:flex; align-items:center; gap:6px; white-space:nowrap;
     border-radius:20px; border:1.5px solid transparent; background:rgba(255,255,255,0.06);
@@ -73,13 +67,14 @@
   .tn-btn:hover{background:rgba(244,185,66,0.14); color:var(--chalk); border-color:rgba(244,185,66,0.3);}
   .tn-btn.active{background:var(--floodlight); color:#231a04; border-color:var(--floodlight);}
   .tn-logo{
-    font-family:'Anton',sans-serif; color:var(--floodlight); font-size:16px; letter-spacing:1px;
-    text-transform:uppercase; white-space:nowrap; text-align:center; flex-shrink:0; padding:0 8px;
+    font-family:'Anton',sans-serif; color:var(--floodlight); font-size:17px; letter-spacing:1.5px;
+    text-transform:uppercase; white-space:nowrap; text-align:center; flex-shrink:0; padding:0 10px;
   }
   .tn-logo span{color:var(--chalk);}
   .live-badge{
     font-family:'Roboto Mono',monospace; font-size:10.5px; color:#8fae9f;
     display:flex; align-items:center; gap:6px; line-height:1.3; white-space:nowrap; flex-shrink:0;
+    margin-left:8px; padding-left:10px; border-left:1px solid rgba(255,255,255,0.12);
   }
   .live-dot-ic{flex-shrink:0;}
   .live-text{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0;}
@@ -90,18 +85,19 @@
   .live-badge button:hover{border-color:var(--floodlight); color:var(--floodlight);}
 
   body{ padding-top:58px; }
-  @media (max-width:1180px){
-    /* Buy room before the hard icon-only switch below, so labeled buttons compress smoothly
-       instead of the group hitting its scroll limit and clipping the last item against the logo. */
+  @media (max-width:1250px){
     .tn-btn{ padding:7px 10px; font-size:11.5px; gap:5px; }
     .tn-group{ gap:4px; }
+    .live-badge .live-text{ display:none; }
+  }
+  @media (max-width:1000px){
+    /* labels off, icons only — keeps the centred logo intact well down into tablet widths */
+    .tn-btn .lbl-full{ display:none; }
+    .tn-btn{ padding:7px 10px; }
+    .tn-logo{ font-size:14px; padding:0 6px; }
   }
   @media (max-width:900px){
-    .topnav-inner{ grid-template-columns:auto 1fr auto; padding:0 10px; }
-    .tn-logo{ font-size:13px; order:-1; }
-    .tn-btn .lbl-full{ display:none; }
-    .tn-btn{ padding:7px 9px; }
-    .live-badge .live-text{ display:none; }
+    .topnav-inner{ padding:0 10px; gap:8px; }
   }
   @media (max-width:560px){
     .tn-logo{ font-size:11px; }
@@ -688,6 +684,40 @@
   }
   .mt-bench-row{display:flex; justify-content:space-evenly; flex-wrap:wrap; gap:8px;}
 
+  /* ---------- TRANSFER SUGGESTER ---------- */
+  .ts-controls{display:flex; align-items:flex-end; gap:12px; margin-bottom:12px;}
+  .ts-bank{
+    font-family:'Roboto Mono',monospace; font-size:12px; color:#666; margin-left:auto;
+    background:var(--card-bg-2); padding:8px 12px; border-radius:8px;
+  }
+  .ts-bank b{color:var(--navy);}
+  .ts-row{
+    display:grid; grid-template-columns:1fr auto 1fr auto; gap:10px; align-items:center;
+    background:#fff; border:1.5px solid #eee; border-radius:10px; padding:11px 13px; margin-bottom:8px;
+  }
+  .ts-side{min-width:0;}
+  .ts-label{
+    font-family:'Roboto Mono',monospace; font-size:8.5px; font-weight:700; letter-spacing:1px;
+    padding:1px 6px; border-radius:8px; display:inline-block; margin-bottom:3px;
+  }
+  .ts-out .ts-label{background:#fdeceb; color:#a02a1e;}
+  .ts-in .ts-label{background:#e3f5e9; color:#1c6b3c;}
+  .ts-name{font-weight:700; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .ts-meta{font-size:11px; color:#888; font-family:'Roboto Mono',monospace;}
+  .ts-arrow{font-size:16px; color:#bbb;}
+  .ts-verdict{text-align:right; white-space:nowrap;}
+  .ts-gain{font-family:'Roboto Mono',monospace; font-weight:700; font-size:15px; color:#1f9d5c;}
+  .ts-cost{font-size:10px; color:#999; font-family:'Roboto Mono',monospace;}
+  .ts-reason{
+    grid-column:1/-1; font-size:11.5px; color:#777; border-top:1px dashed #eee;
+    padding-top:7px; margin-top:2px;
+  }
+  @media (max-width:640px){
+    .ts-row{grid-template-columns:1fr auto 1fr; gap:8px;}
+    .ts-verdict{grid-column:1/-1; text-align:left; display:flex; align-items:baseline; gap:8px;}
+    .ts-name{font-size:12.5px;}
+  }
+
   @media (max-width:640px){
     .mt-pitch-row{gap:2px;}
     .mt-shirt{width:60px;}
@@ -922,6 +952,9 @@
       <button class="tn-btn" id="h2hBtn" title="Player Comparison — head-to-head, PL style">
         <span class="ic">⚔️</span><span class="lbl-full">Comparison</span>
       </button>
+    </div>
+    <div class="tn-logo">FPL <span>HUB</span></div>
+    <div class="tn-group right">
       <button class="tn-btn" id="fixturesBtn" title="Fixture Ticker — FDR, live gameweeks, 26/27">
         <span class="ic">📅</span><span class="lbl-full">Fixtures</span>
       </button>
@@ -931,9 +964,6 @@
       <button class="tn-btn" id="myTeamBtn" title="My Team — import your squad by FPL Team ID">
         <span class="ic">👤</span><span class="lbl-full">My Team</span>
       </button>
-    </div>
-    <div class="tn-logo">FPL <span>HUB</span></div>
-    <div class="tn-group right">
       <div id="liveBadge" class="live-badge"></div>
     </div>
   </div>
@@ -2774,6 +2804,9 @@
         Points shown are each player's individual gameweek score (captain shown unmultiplied, same as the official pitch view) — GW${gw || '?'} only, not season totals.
         Red-ringed photos and the dot badge mean a real flag: injury/suspension news, or an average FDR of 4+ over their next 5. Tap any player for the full breakdown.
       </p>
+
+      <div class="mt-section-title">Transfer Suggestions</div>
+      <div id="mtSuggestions"></div>
     `;
     el.querySelectorAll('.mt-shirt[data-name]').forEach(cardEl => {
       cardEl.addEventListener('click', () => {
@@ -2781,6 +2814,223 @@
         openPlayerModal(decodeURIComponent(cardEl.dataset.name));
       });
     });
+    renderTransferSuggestions();
+  }
+
+  // =========================================================
+  // TRANSFER SUGGESTER
+  // Scores players on the real signals available (form, fixtures, minutes reliability,
+  // set pieces, underlying numbers) and finds same-position upgrades you can afford.
+  // Deliberately NOT called a projection: there is no expected-minutes model behind it,
+  // so it's a comparison heuristic, not a points forecast.
+  // =========================================================
+  const tsState = { horizon: 5, maxSuggestions: 3, freeTransfers: 1 };
+
+  // Normalise a value to 0-1 against the spread of a comparison pool, so signals measured
+  // in different units (points, FDR 1-5, %) can be blended without one dominating.
+  function normalise(val, pool) {
+    if (val === null || val === undefined || isNaN(val)) return 0;
+    const vals = pool.filter(v => v !== null && v !== undefined && !isNaN(v));
+    if (!vals.length) return 0;
+    const min = Math.min(...vals), max = Math.max(...vals);
+    if (max === min) return 0.5;
+    return (val - min) / (max - min);
+  }
+
+  function scorePlayer(p, pool, horizon) {
+    if (!p || p.minutes === 0) return null;
+    const fdrKey = horizon <= 3 ? 'fdr3' : horizon <= 5 ? 'fdr5' : 'fdr6';
+
+    // Per-90 rates from tiny samples are wildly unreliable — 2 points in 30 minutes reads as
+    // 6.0/90 and would outrank a genuine elite. Shrink rates toward zero by adding a prior of
+    // SHRINK_90S "empty" 90s to the denominator, so a rate only approaches its raw value once
+    // there are real minutes behind it. Standard regression-to-the-mean, not a hard cutoff.
+    const SHRINK_90S = 6;
+    const nineties = p.minutes / 90;
+    const shrunk = (total) => total / (nineties + SHRINK_90S);
+
+    const ppg = shrunk(p.points);
+    const ga90 = shrunk(p.goals + p.assists);
+    const underlying = shrunk(((p.xg90 || 0) + (p.xa90 || 0)) * nineties);
+
+    // minutes reliability: share of the maximum minutes anyone has played this season
+    const maxMins = Math.max(...pool.map(x => x.minutes || 0), 1);
+    const minsReliability = (p.minutes || 0) / maxMins;
+
+    // fixtures: invert FDR so easier = higher, and treat missing as neutral
+    const fdrRaw = p[fdrKey];
+    const fixtureScore = (fdrRaw === null || fdrRaw === undefined) ? 0.5 : (5 - fdrRaw) / 4;
+
+    const setPieceBonus =
+      (p.pen_order === 1 ? 0.10 : 0) +
+      (p.ck_order === 1 ? 0.04 : 0) +
+      (p.fk_order === 1 ? 0.03 : 0);
+
+    // defensive contribution matters for DEF/MID, not forwards
+    const thr = DEFCON_THRESHOLD[p.pos];
+    const defconScore = (thr && p.defcon90) ? Math.min(1, p.defcon90 / thr) : 0;
+
+    const poolShrunk = (getter) => pool.map(x => {
+      const n = (x.minutes || 0) / 90;
+      return getter(x, n) / (n + SHRINK_90S);
+    });
+
+    const parts = {
+      output: normalise(ppg, poolShrunk((x) => x.points)),
+      attacking: normalise(ga90, poolShrunk((x) => x.goals + x.assists)),
+      underlying: normalise(underlying, poolShrunk((x, n) => ((x.xg90 || 0) + (x.xa90 || 0)) * n)),
+      minutes: minsReliability,
+      fixtures: fixtureScore,
+      defcon: defconScore,
+    };
+
+    // weights: fixtures and reliable minutes matter as much as raw output, because output
+    // alone is exactly the "past points" trap that misleads early in a season
+    const weighted =
+      parts.output * 0.26 +
+      parts.attacking * 0.16 +
+      parts.underlying * 0.16 +
+      parts.minutes * 0.22 +
+      parts.fixtures * 0.20 +
+      (p.pos === 'FWD' ? 0 : parts.defcon * 0.10) +
+      setPieceBonus;
+
+    // availability is a hard penalty, not a small nudge
+    const availabilityMultiplier = p.status === 'a' ? 1 : (p.status === 'd' ? 0.55 : 0.15);
+
+    return { total: weighted * availabilityMultiplier * 100, parts };
+  }
+
+  function buildTransferSuggestions() {
+    if (!mtState.data) return null;
+    const all = (DATA['2026-27'] || []).filter(p => p.id);
+    if (!all.length) return null;
+
+    const idToPlayer = {};
+    all.forEach(p => { idToPlayer[p.id] = p; });
+    const squad = mtState.data.squad.map(s => idToPlayer[s.elementId]).filter(Boolean);
+    const squadIds = new Set(squad.map(p => p.id));
+    const bank = (mtState.data.history?.bank ?? 0) / 10;
+
+    // club-count check so a suggestion never breaks the 3-per-team rule
+    const clubCounts = {};
+    squad.forEach(p => { clubCounts[p.team] = (clubCounts[p.team] || 0) + 1; });
+
+    const scored = new Map();
+    const scoreOf = (p) => {
+      if (!scored.has(p.id)) {
+        const pool = all.filter(x => x.pos === p.pos && x.minutes > 0);
+        scored.set(p.id, scorePlayer(p, pool, tsState.horizon));
+      }
+      return scored.get(p.id);
+    };
+
+    const ideas = [];
+    squad.forEach(out => {
+      const outScore = scoreOf(out);
+      if (!outScore) return;
+      const budget = out.price + bank;
+
+      const candidates = all.filter(inP =>
+        inP.pos === out.pos &&
+        !squadIds.has(inP.id) &&
+        inP.price <= budget + 1e-9 &&
+        inP.minutes > 0 &&
+        inP.status === 'a' &&
+        // respect the 3-per-club limit, accounting for the player leaving
+        ((clubCounts[inP.team] || 0) - (inP.team === out.team ? 1 : 0)) < 3
+      );
+
+      candidates.forEach(inP => {
+        const inScore = scoreOf(inP);
+        if (!inScore) return;
+        const gain = inScore.total - outScore.total;
+        if (gain <= 0) return;
+        ideas.push({ out, inP, gain, outScore, inScore, cost: inP.price - out.price });
+      });
+    });
+
+    ideas.sort((a, b) => b.gain - a.gain);
+
+    // only surface the single best replacement per outgoing player, otherwise the list is
+    // ten variations on the same move
+    const seenOut = new Set();
+    const best = [];
+    for (const idea of ideas) {
+      if (seenOut.has(idea.out.id)) continue;
+      seenOut.add(idea.out.id);
+      best.push(idea);
+      if (best.length >= 6) break;
+    }
+    return { best, bank };
+  }
+
+  function renderTransferSuggestions() {
+    const el = document.getElementById('mtSuggestions');
+    if (!el) return;
+    const result = buildTransferSuggestions();
+    if (!result || !result.best.length) {
+      el.innerHTML = `<div class="na-note">No clear upgrades found within your budget right now — either your squad is already strong on these signals, or there isn't enough season data yet to separate players.</div>`;
+      return;
+    }
+    const { best, bank } = result;
+
+    const reasonBits = (idea) => {
+      const bits = [];
+      const dp = (k) => idea.inScore.parts[k] - idea.outScore.parts[k];
+      if (dp('fixtures') > 0.15) bits.push('easier fixtures');
+      if (dp('minutes') > 0.15) bits.push('more reliable minutes');
+      if (dp('output') > 0.15) bits.push('better points rate');
+      if (dp('underlying') > 0.15) bits.push('stronger xG/xA');
+      if (dp('defcon') > 0.15) bits.push('higher DefCon rate');
+      if (idea.inP.pen_order === 1 && idea.out.pen_order !== 1) bits.push('takes penalties');
+      if (idea.out.status !== 'a') bits.push(`${esc(idea.out.web_name)} is flagged`);
+      return bits.length ? bits.slice(0, 3).join(' · ') : 'marginally better on blended signals';
+    };
+
+    el.innerHTML = `
+      <div class="ts-controls">
+        <label class="tc-field">
+          <span>Fixture horizon</span>
+          <select id="tsHorizon">
+            ${[3, 5, 6].map(n => `<option value="${n}" ${tsState.horizon === n ? 'selected' : ''}>Next ${n} GWs</option>`).join('')}
+          </select>
+        </label>
+        <div class="ts-bank">Bank: <b>£${fmt(bank, 1)}m</b></div>
+      </div>
+      ${best.map(idea => `
+        <div class="ts-row">
+          <div class="ts-side ts-out">
+            <div class="ts-label">OUT</div>
+            <div class="ts-name">${esc(idea.out.web_name || idea.out.name)}</div>
+            <div class="ts-meta">${esc(idea.out.team)} · £${fmt(idea.out.price, 1)}m</div>
+          </div>
+          <div class="ts-arrow">→</div>
+          <div class="ts-side ts-in">
+            <div class="ts-label">IN</div>
+            <div class="ts-name">${esc(idea.inP.web_name || idea.inP.name)}</div>
+            <div class="ts-meta">${esc(idea.inP.team)} · £${fmt(idea.inP.price, 1)}m</div>
+          </div>
+          <div class="ts-verdict">
+            <div class="ts-gain">+${fmt(idea.gain, 1)}</div>
+            <div class="ts-cost">${idea.cost > 0 ? `costs £${fmt(idea.cost, 1)}m` : idea.cost < 0 ? `frees £${fmt(-idea.cost, 1)}m` : 'same price'}</div>
+          </div>
+          <div class="ts-reason">${reasonBits(idea)}</div>
+        </div>
+      `).join('')}
+      <p style="font-size:11px;color:#999;margin-top:12px;line-height:1.6;">
+        <b>How this works — and what it can't do.</b> Each player gets a blended score from real data:
+        points per 90, goals+assists per 90, xG+xA per 90, minutes reliability, average FDR over your chosen
+        horizon, DefCon rate (outfield non-forwards), and first-choice set-piece duties. Availability applies a hard penalty.
+        Suggestions respect your bank, the 3-per-club limit, and same-position swaps only.
+        <br><br>
+        <b>This is not a points projection.</b> There's no expected-minutes model behind it, so it can't know
+        a player is about to be rotated, benched, or eased back from injury — the single biggest driver of real returns.
+        Treat the "+" number as a relative comparison signal, not predicted points. Always sanity-check against team news.
+      </p>
+    `;
+    const hz = document.getElementById('tsHorizon');
+    if (hz) hz.addEventListener('change', () => { tsState.horizon = parseInt(hz.value, 10); renderTransferSuggestions(); });
   }
 
   async function loadMyTeam(teamId) {
@@ -3142,16 +3392,6 @@
 
   // kick off the live fetch in the background — the page is already usable on embedded data
   loadLiveData();
-
-  // Toggle a scroll-fade indicator on the nav button row only when it's actually overflowing —
-  // avoids the previous look where an overflowing item just got silently clipped against the logo.
-  function updateNavScrollFade() {
-    const grp = document.querySelector('.tn-group.left');
-    if (!grp) return;
-    grp.classList.toggle('is-scrollable', grp.scrollWidth > grp.clientWidth + 2);
-  }
-  updateNavScrollFade();
-  window.addEventListener('resize', updateNavScrollFade);
 })();
 
 </script>
